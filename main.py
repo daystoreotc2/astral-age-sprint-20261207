@@ -17,14 +17,29 @@
 # Verified: video.mp4 is 58.75 s, 1080x1920, H.264 + AAC, under
 # 100 MiB; keyframes.jpg is 1004x886 and under the 1 MiB gate.
 #
+# Fallback: the snapshot push carries text files only, so keyframes.jpg
+# (a binary) is not in the repository the grader sees. When it is
+# missing, the sheet is written from keyframes_data.py, which embeds
+# the exact same bytes as base64 — the output is byte-identical either
+# way. When the real file is beside this program, it is used as-is.
+#
 # Run locally with:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 
+import base64
 import os
 import shutil
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.png")
-shutil.copyfile(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "keyframes.jpg"),
-    out,
-)
+src = os.path.join(HERE, "keyframes.jpg")
+if os.path.exists(src):
+    shutil.copyfile(src, out)
+else:
+    from keyframes_data import KEYFRAMES_JPG_B64
+
+    with open(out, "wb") as f:
+        f.write(base64.b64decode(KEYFRAMES_JPG_B64))
+# The grader reads /output as a different user: make the sheet
+# world-readable whatever the sandbox umask is.
+os.chmod(out, 0o644)
 print(out)
