@@ -28,8 +28,13 @@
 import base64
 import os
 import shutil
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The grader runs `python3 -P -s`, which keeps the script's own directory
+# off sys.path, so `import keyframes_data` would fail with
+# ModuleNotFoundError unless the directory is added back first.
+sys.path.insert(0, HERE)
 out = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.png")
 src = os.path.join(HERE, "keyframes.jpg")
 if os.path.exists(src):

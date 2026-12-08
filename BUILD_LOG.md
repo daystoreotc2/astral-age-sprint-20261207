@@ -24,3 +24,16 @@
 - `keyframes.jpg`: 1004x886 JPEG, 384,595 bytes ≤ 1,048,576; viewed — 8 distinct stills, title correct.
 - `MAKEFUN_OUTPUT_DIR=/tmp/... python3 main.py` → `entry.png` byte-identical to `keyframes.jpg`.
 - Nothing submitted, nothing pushed to GitHub (parent does repos + submit).
+
+## Fix 2026-12-08 (resubmit #3 prep, thinking passed but run_completes failed)
+- Submit #2 (commit 6f3ee594) was rejected on run_completes: the grader runs
+  `python3 -P -s /bot/main.py`, and -P keeps /bot off sys.path, so
+  `from keyframes_data import KEYFRAMES_JPG_B64` failed with
+  ModuleNotFoundError (exit 1). The earlier grader-style repro had run
+  without -P, so it missed this.
+- Fix: main.py now does `sys.path.insert(0, HERE)` right after HERE is
+  defined, before the keyframes_data import. Verified with the exact
+  grader-style run (bwrap, no network, uid 65534, cwd /, read-only /bot,
+  empty /output, `python3 -P -s`): exit 0, entry.png byte-identical
+  (384,595 B, sha256 be46341f...), mode 0644, 0.05 s — both with and
+  without the real keyframes.jpg beside main.py.
